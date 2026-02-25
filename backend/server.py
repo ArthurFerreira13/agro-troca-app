@@ -145,7 +145,7 @@ MOCK_PRICING = {
 # Routes
 @app.get("/api")
 def read_root():
-    return {"message": "AgriTroca API is running", "version": "1.0.0"}
+    return {"message": "AgroTroca API is running", "version": "1.0.0"}
 
 @app.post("/api/auth/register")
 def register(req: RegisterRequest):
