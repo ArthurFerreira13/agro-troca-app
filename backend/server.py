@@ -28,7 +28,7 @@ app.add_middleware(
 # MongoDB
 MONGO_URL = os.getenv("MONGO_URL", "mongodb://localhost:27017")
 client = MongoClient(MONGO_URL)
-db = client["agritroca"]
+db = client["agrotroca"]
 
 # Collections
 users_collection = db["users"]
