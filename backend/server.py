@@ -307,9 +307,13 @@ def get_products(
     
     products = list(products_collection.find(query).sort("created_at", -1).skip(skip).limit(limit))
     
+    # Batch fetch users to avoid N+1 queries
+    user_ids = list(set([p["user_id"] for p in products]))
+    users = {str(u["_id"]): u for u in users_collection.find({"_id": {"$in": [ObjectId(uid) for uid in user_ids]}})}
+    
     result = []
     for product in products:
-        user = users_collection.find_one({"_id": ObjectId(product["user_id"])})
+        user = users.get(product["user_id"])
         result.append({
             "id": str(product["_id"]),
             "user_id": product["user_id"],
