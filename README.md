@@ -1,6 +1,6 @@
-# 🌱 AgriTroca - Agricultural Marketplace with Barter System
+# 🌱 AgroTroca - Agricultural Marketplace with Barter System
 
-AgriTroca is a mobile-first agricultural marketplace connecting Brazilian farmers, suppliers, and buyers. The platform facilitates direct negotiations, product exchanges (escambo), and rural services.
+AgroTroca is a mobile-first agricultural marketplace connecting Brazilian farmers, suppliers, and buyers. The platform facilitates direct negotiations, product exchanges (escambo), and rural services.
 
 ## 🎯 MVP Features Implemented
 
