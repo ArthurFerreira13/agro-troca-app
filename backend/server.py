@@ -429,20 +429,30 @@ def create_exchange(req: ExchangeRequest, user_id: str = Depends(verify_token)):
 
 @app.get("/api/exchanges")
 def get_exchanges(user_id: str = Depends(verify_token)):
-    # Get exchanges where user is sender or receiver
+    # Get exchanges where user is sender or receiver (limited to 100)
     exchanges = list(exchanges_collection.find({
         "$or": [
             {"from_user_id": user_id},
             {"to_user_id": user_id}
         ]
-    }).sort("created_at", -1))
+    }).sort("created_at", -1).limit(100))
+    
+    # Batch fetch all products and users to avoid N+1 queries
+    product_ids = []
+    user_ids = []
+    for exchange in exchanges:
+        product_ids.extend([exchange["offered_product_id"], exchange["requested_product_id"]])
+        user_ids.extend([exchange["from_user_id"], exchange["to_user_id"]])
+    
+    products = {str(p["_id"]): p for p in products_collection.find({"_id": {"$in": [ObjectId(pid) for pid in product_ids]}})}
+    users = {str(u["_id"]): u for u in users_collection.find({"_id": {"$in": [ObjectId(uid) for uid in user_ids]}})}
     
     result = []
     for exchange in exchanges:
-        offered_product = products_collection.find_one({"_id": ObjectId(exchange["offered_product_id"])})
-        requested_product = products_collection.find_one({"_id": ObjectId(exchange["requested_product_id"])})
-        from_user = users_collection.find_one({"_id": ObjectId(exchange["from_user_id"])})
-        to_user = users_collection.find_one({"_id": ObjectId(exchange["to_user_id"])})
+        offered_product = products.get(exchange["offered_product_id"])
+        requested_product = products.get(exchange["requested_product_id"])
+        from_user = users.get(exchange["from_user_id"])
+        to_user = users.get(exchange["to_user_id"])
         
         result.append({
             "id": str(exchange["_id"]),
