@@ -14,7 +14,7 @@ import re
 
 load_dotenv()
 
-app = FastAPI(title="AgriTroca API")
+app = FastAPI(title="AgroTroca API")
 
 # CORS
 app.add_middleware(
