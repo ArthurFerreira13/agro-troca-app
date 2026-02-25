@@ -559,18 +559,22 @@ def get_conversations(user_id: str = Depends(verify_token)):
     
     conversations = list(messages_collection.aggregate(pipeline))
     
+    # Batch fetch all users
+    other_user_ids = [conv["_id"] for conv in conversations]
+    users = {str(u["_id"]): u for u in users_collection.find({"_id": {"$in": [ObjectId(uid) for uid in other_user_ids]}})}
+    
+    # Batch count unread messages
+    unread_pipeline = [
+        {"$match": {"to_user_id": user_id, "read": False}},
+        {"$group": {"_id": "$from_user_id", "count": {"$sum": 1}}}
+    ]
+    unread_counts = {item["_id"]: item["count"] for item in messages_collection.aggregate(unread_pipeline)}
+    
     result = []
     for conv in conversations:
         other_user_id = conv["_id"]
-        other_user = users_collection.find_one({"_id": ObjectId(other_user_id)})
+        other_user = users.get(other_user_id)
         last_msg = conv["last_message"]
-        
-        # Count unread
-        unread_count = messages_collection.count_documents({
-            "from_user_id": other_user_id,
-            "to_user_id": user_id,
-            "read": False
-        })
         
         result.append({
             "user_id": other_user_id,
@@ -578,7 +582,7 @@ def get_conversations(user_id: str = Depends(verify_token)):
             "user_photo": other_user.get("profile_photo") if other_user else None,
             "last_message": last_msg["content"],
             "last_message_time": last_msg["created_at"].isoformat(),
-            "unread_count": unread_count
+            "unread_count": unread_counts.get(other_user_id, 0)
         })
     
     return {"conversations": result}
