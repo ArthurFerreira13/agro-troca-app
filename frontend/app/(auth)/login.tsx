@@ -49,7 +49,7 @@ export default function LoginScreen() {
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View style={styles.header}>
             <Ionicons name="leaf" size={64} color="#1B5E20" />
-            <Text style={styles.title}>AgriTroca</Text>
+            <Text style={styles.title}>AgroTroca</Text>
             <Text style={styles.subtitle}>Conectando o campo</Text>
           </View>
 
